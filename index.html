@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Keene Wong — LLM Gateway, Tool Use, MCP</title>
+  <meta name="description" content="Keene Wong, backend and LLM API engineer. Multi-model gateways, tool use, RAG, and MCP.." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@360;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0e1116;
+      --bg-2: #151a22;
+      --ink: #e7e4dc;
+      --muted: #9a958a;
+      --line: #2a303a;
+      --accent: #c4a074;
+      --accent-2: #8fa392;
+      --danger-no: none;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.02rem;
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: #dfc094; text-decoration: underline; text-underline-offset: 3px; }
+    img { max-width: 100%; display: block; }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    .wrap { width: min(1080px, calc(100% - 2.5rem)); margin-inline: auto; }
+    .skip { position: absolute; left: -999px; }
+    .skip:focus { left: 1rem; top: 1rem; z-index: 20; background: var(--accent); color: #111; padding: 0.4rem 0.7rem; }
+
+    header.site {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .bar { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 0; gap: 1rem; }
+    .logo { color: var(--ink); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
+    .logo:hover { text-decoration: none; color: var(--ink); }
+    .nav-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      object-fit: cover; object-position: 50% 12%;
+      border: 1px solid rgba(231,228,220,0.2);
+      flex-shrink: 0;
+    }
+    .status { color: var(--accent-2); display: flex; align-items: center; gap: 0.45rem; }
+    .status i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); display: inline-block; }
+    nav ul { display: flex; gap: 1.2rem; list-style: none; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover, nav a.active { color: var(--ink); text-decoration: none; }
+    .menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--ink); padding: 0.3rem 0.55rem; cursor: pointer; font: inherit; }
+    nav.mobile { display: none; }
+
+    .hero { padding: 5.6rem 0 4.8rem; border-bottom: 1px solid var(--line); }
+    h1 { font-size: clamp(3.4rem, 8.4vw, 6.4rem); font-weight: 500; letter-spacing: -0.045em; line-height: 0.96; max-width: none; }
+    .hero-title {
+      margin-top: 1.05rem;
+      font-size: clamp(1.15rem, 2.1vw, 1.55rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .hero .slogan {
+      margin-top: 2.2rem;
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
+      max-width: 36ch;
+      color: var(--ink);
+    }
+    .hero-foot { display: grid; grid-template-columns: 1.4fr auto; gap: 2rem; margin-top: 1.5rem; align-items: end; }
+    .hero-foot p { color: var(--muted); max-width: 46ch; }
+    .hero-photo { width: 96px; height: 96px; object-fit: cover; object-position: 50% 12%; border-radius: 2px; border: 1px solid var(--line); }
+
+    section { padding: 4.2rem 0; border-bottom: 1px solid var(--line); }
+    .lab { color: var(--muted); margin-bottom: 1.5rem; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 500; letter-spacing: -0.03em; margin-bottom: 1.2rem; }
+    .about p + p { margin-top: 0.9rem; color: var(--ink); }
+    .about p { color: #cfcabf; max-width: 68ch; }
+
+    .spec { border: 1px solid var(--line); background: var(--bg-2); margin-bottom: 0.9rem; }
+    .spec header { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.15rem; border-bottom: 1px solid var(--line); align-items: baseline; }
+    .spec h3 { font-size: 1.08rem; font-weight: 500; }
+    .spec .body { padding: 1rem 1.15rem 1.15rem; }
+    .spec p { color: #c8c3b8; font-size: 0.97rem; }
+    .spec p + p { margin-top: 0.55rem; }
+    .keys { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.85rem; }
+    .key { border: 1px solid var(--line); color: var(--muted); padding: 0.12rem 0.45rem; font-size: 0.68rem; }
+    details.fig { margin-top: 0.9rem; }
+    details.fig summary { cursor: pointer; color: var(--accent); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; font-family: "IBM Plex Mono", monospace; }
+    details.fig img { margin-top: 0.75rem; border: 1px solid var(--line); background: #f4f1ea; }
+
+    .skills { display: grid; grid-template-columns: 11rem 1fr; gap: 0; border-top: 1px solid var(--line); }
+    .skills dt, .skills dd { padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
+    .skills dt { color: var(--accent); padding-right: 1rem; }
+    .skills dd { color: #c8c3b8; }
+
+    .job { display: grid; grid-template-columns: 13.5rem 1fr; gap: 1.5rem; padding: 1.3rem 0; border-top: 1px solid var(--line); }
+    .job h3 { font-weight: 500; font-size: 1.05rem; }
+    .job .co { color: var(--muted); margin-bottom: 0.5rem; }
+    .job ul { padding-left: 1.1rem; color: #c8c3b8; }
+    .job li + li { margin-top: 0.3rem; }
+    .when { color: var(--muted); }
+
+    .edu { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .edu article { background: var(--bg); padding: 1.2rem 1.2rem; }
+    .edu p { color: var(--muted); margin-top: 0.3rem; }
+
+    .contact p { color: var(--muted); margin-bottom: 1rem; }
+    .mail { font-size: 1.45rem; color: var(--ink); }
+    .mail:hover { color: var(--accent); text-decoration: none; }
+    .row-links { display: flex; gap: 1.4rem; flex-wrap: wrap; margin-top: 1.2rem; }
+    footer { padding: 1.6rem 0 2.4rem; color: var(--muted); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .reveal, .reveal.in { opacity: 1; transform: none; }
+    .reveal.in { opacity: 1; transform: none; }
+
+
+    /* Version A — Soft frost */
+    body { background:
+      radial-gradient(900px 600px at 88% -10%, rgba(196,160,116,0.16), transparent 55%),
+      radial-gradient(800px 520px at -10% 35%, rgba(143,163,146,0.10), transparent 60%),
+      radial-gradient(700px 480px at 70% 110%, rgba(196,160,116,0.07), transparent 55%),
+      var(--bg);
+    }
+    .atmosphere { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55; animation: drift 28s ease-in-out infinite; }
+    .orb-a { width: 420px; height: 420px; right: -80px; top: -60px; background: rgba(196,160,116,0.35); }
+    .orb-b { width: 360px; height: 360px; left: -120px; top: 42%; background: rgba(143,163,146,0.28); animation-delay: -10s; }
+    .orb-c { width: 280px; height: 280px; right: 18%; bottom: -80px; background: rgba(196,160,116,0.18); animation-delay: -18s; }
+    .grain {
+      position: absolute; inset: 0; opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
+      background-size: 180px 180px; mix-blend-mode: overlay;
+    }
+    @keyframes drift {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(24px, -18px) scale(1.08); }
+    }
+    main, footer { position: relative; z-index: 1; }
+    header.site {
+      background: rgba(14,17,22,0.48);
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      border-bottom: 1px solid rgba(231,228,220,0.10);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .status i { box-shadow: 0 0 0 0 rgba(143,163,146,0.7); animation: pulse 2.8s ease-out infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(143,163,146,0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(143,163,146,0); }
+      100% { box-shadow: 0 0 0 0 rgba(143,163,146,0); }
+    }
+    .hero-photo {
+      border: 1px solid rgba(231,228,220,0.16);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .spec, .edu article {
+      background: rgba(21,26,34,0.42);
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      border: 1px solid rgba(231,228,220,0.10);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.07);
+      border-radius: 6px;
+      transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), border-color 0.45s ease, box-shadow 0.45s ease;
+    }
+    .spec header { border-bottom-color: rgba(231,228,220,0.08); }
+    .spec:hover, .spec.is-hover {
+      transform: translateY(-4px);
+      border-color: rgba(196,160,116,0.38);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 40px rgba(0,0,0,0.35), 0 0 0 1px rgba(196,160,116,0.12);
+    }
+    .key {
+      background: rgba(255,255,255,0.03);
+      border-color: rgba(231,228,220,0.12);
+      backdrop-filter: blur(8px);
+    }
+    .skills {
+      background: rgba(21,26,34,0.32);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(231,228,220,0.08);
+      border-radius: 6px;
+      padding: 0 1.15rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .job { border-top-color: rgba(231,228,220,0.10); }
+    .edu { background: transparent; border: 0; gap: 0.9rem; }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.in { opacity: 1; transform: none; }
+    .spec:hover, .spec.is-hover { transform: translateY(-4px); }
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .status i { animation: none; }
+    }
+
+
+    @media (max-width: 800px) {
+      .hero-foot, .skills, .job, .edu { grid-template-columns: 1fr; }
+      .skills dt { padding-bottom: 0.15rem; border-bottom: 0; }
+      nav.desk { display: none; }
+      .menu-btn { display: block; }
+      .nav-avatar { width: 28px; height: 28px; }
+      .status { font-size: 0.62rem; }
+      nav.mobile.open { display: block; padding: 0 0 0.8rem; }
+      nav.mobile ul { flex-direction: column; gap: 0.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  
+    .slogan { position: relative; }
+    .slogan .sizer { visibility: hidden; display: block; }
+    .slogan .typed-line { position: absolute; inset: 0; }
+    .slogan .caret {
+      display: inline-block;
+      width: 0.09em;
+      height: 0.86em;
+      margin-left: 0.14em;
+      background: var(--accent);
+      vertical-align: -0.04em;
+      animation: caret-blink 1.05s steps(1) infinite;
+    }
+    @keyframes caret-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .slogan .caret { animation: none; opacity: 1; }
+    }
+
+  
+    h1 { overflow: visible; }
+    .keene { display: inline-block; }
+    .keene span {
+      display: inline-block;
+      color: #8a867e;
+      text-shadow: none;
+      animation: letter-ignite 0.7s ease-out forwards;
+      animation-delay: calc(var(--i) * 0.16s);
+    }
+    .wong { color: var(--ink); }
+    @keyframes letter-ignite {
+      0% { color: #8a867e; text-shadow: none; }
+      40% { color: #fff8e8; text-shadow:
+        0 0 4px #fff6e0,
+        0 0 12px #f0d5a0,
+        0 0 26px rgba(196,160,116,0.8); }
+      100% { color: #f7efdc; text-shadow:
+        0 0 3px rgba(255,249,232,0.9),
+        0 0 10px rgba(240,213,160,0.75),
+        0 0 22px rgba(196,160,116,0.5); }
+    }
+    html.still .keene span {
+      animation: none;
+      color: #f7efdc;
+      text-shadow:
+        0 0 3px rgba(255,249,232,0.9),
+        0 0 10px rgba(240,213,160,0.75),
+        0 0 22px rgba(196,160,116,0.5);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .keene span { animation: none; color: #f7efdc;
+        text-shadow:
+          0 0 3px rgba(255,249,232,0.9),
+          0 0 10px rgba(240,213,160,0.75),
+          0 0 22px rgba(196,160,116,0.5); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="atmosphere" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+    <span class="grain"></span>
+  </div>
+
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="wrap bar">
+      <a class="logo" href="#top"><img class="nav-avatar" src="assets/keene.jpg" alt="" width="64" height="64" />Keene Wong</a>
+      <p class="status mono"><i></i> Available for freelance</p>
+      <button class="menu-btn mono" type="button" id="menuBtn" aria-expanded="false">Menu</button>
+      <nav class="desk mono" aria-label="Primary">
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+    <nav class="mobile wrap mono" id="mobile-nav" aria-label="Mobile">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <h1 class="reveal"><span class="keene" data-text="Keene">Keene</span> <span class="wong">Wong</span></h1>
+        <p class="hero-title reveal">Backend &amp; LLM API Engineer</p>
+        <p class="slogan">
+          <span class="sizer" aria-hidden="true">An LLM should reach your systems through a gateway, not a loose prompt.</span>
+          <span class="typed-line"><span class="typed"></span><span class="caret" aria-hidden="true"></span></span>
+        </p>
+        <div class="hero-foot">
+          <p class="reveal">I design multi-model gateways, tool use, RAG, and MCP integrations for enterprise workflows. Based in Hong Kong.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap about">
+        <p class="mono lab reveal">01 — About</p>
+        <h2 class="reveal">Seven years in enterprise backends, now concentrated on the model interface.</h2>
+        <p class="reveal">Backend and LLM API developer with seven years of enterprise experience building Node.js and Laravel services for large insurance enterprises and smart-office platforms. I designed a multi-model LLM gateway across OpenAI, Anthropic (Claude), Gemini, and local models, with function calling and tool use, RAG, prompt template versioning, prompt caching, and context management, and connected it to room booking, Google and Outlook calendars, and permission services.</p>
+        <p class="reveal">I work with MCP servers and clients, Microsoft Teams Apps, Azure, SSO, and third-party API integration. I have prior front-end experience in Vue, React, and React Native. I completed Building with the Claude API, and I am open to learning new technologies.</p>
+        <p class="reveal">I resigned in mid-July 2026 and am transitioning to freelance, focused on backend and prompt / LLM API engineering rather than generic full-stack.</p>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="wrap">
+        <p class="mono lab reveal">02 — Selected work</p>
+        <h2 class="reveal">Specifications of shipped systems.</h2>
+
+        <article class="spec reveal">
+          <header>
+            <h3>Multi-model LLM gateway</h3>
+            <span class="mono">SYS / 01</span>
+          </header>
+          <div class="body">
+            <p>A single backend interface wrapping OpenAI, Anthropic (Claude), Gemini, and local models. Prompt templates are versioned; the gateway owns prompt caching, context management, multi-turn conversation state, and structured output.</p>
+            <p>RAG embeds room information, company policies, and historical bookings in a vector store so responses stay grounded.</p>
+            <div class="keys mono"><span class="key">OpenAI</span><span class="key">Claude</span><span class="key">Gemini</span><span class="key">Local models</span><span class="key">RAG</span><span class="key">Cache</span></div>
+            <details class="fig"><summary>View architecture</summary>
+              <img src="assets/diagrams/02-llm-api-gateway.png" alt="LLM API gateway architecture for booking workflows" width="1600" height="900" />
+            </details>
+          </div>
+        </article>
+        <article class="spec reveal">
+          <header>
+            <h3>Tool use and calendar workflows</h3>
+            <span class="mono">SYS / 02</span>
+          </header>
+          <div class="body">
+            <p>Function calling for availability checks, booking, cancellation, and calendar lookup. A multi-step workflow verifies permissions, detects conflicts, and confirms the booking against Google Calendar and Outlook, with SSO.</p>
+            <p>Intent such as “a room tomorrow 3–5pm for eight people with a TV and whiteboard” is mapped to time, capacity, and equipment filters.</p>
+            <div class="keys mono"><span class="key">Function calling</span><span class="key">Google Calendar</span><span class="key">Outlook</span><span class="key">SSO</span></div>
+            <details class="fig"><summary>View architecture</summary>
+              <img src="assets/diagrams/04-calendar-booking-workflow.png" alt="Multi-step calendar booking workflow diagram" width="1600" height="900" />
+            </details>
+          </div>
+        </article>
+        <article class="spec reveal">
+          <header>
+            <h3>MCP server and client</h3>
+            <span class="mono">SYS / 03</span>
+          </header>
+          <div class="body">
+            <p>MCP servers and clients so assistants and internal tools can call existing room and policy services through a standard protocol. Exposed tools cover room and policy lookup, availability, and booking actions.</p>
+            <div class="keys mono"><span class="key">MCP server</span><span class="key">MCP client</span><span class="key">Tools</span></div>
+            <details class="fig"><summary>View architecture</summary>
+              <img src="assets/diagrams/03-mcp-server-client.png" alt="MCP server and client integration diagram" width="1600" height="900" />
+            </details>
+          </div>
+        </article>
+        <article class="spec reveal">
+          <header>
+            <h3>Room booking and smart office</h3>
+            <span class="mono">SYS / 04</span>
+          </header>
+          <div class="body">
+            <p>Full-stack platform in Vue.js, Node.js, and Laravel, used by 1,000+ monthly users, with admin/guest booking and pre check-in presets for curtains and lighting. Shipped as a Microsoft Teams App for large insurance enterprises (~800–1,000+ employees) with SSO.</p>
+            <p>Also shipped multi-device UI in React and React Native, mentored three junior Vue developers, and built an in-house CRM with Power Apps.</p>
+            <div class="keys mono"><span class="key">Vue</span><span class="key">Node</span><span class="key">Laravel</span><span class="key">Teams</span><span class="key">React Native</span></div>
+            <details class="fig"><summary>View architecture</summary>
+              <img src="assets/diagrams/01-room-booking-smart-office.png" alt="Enterprise room booking and smart office architecture" width="1600" height="900" />
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="wrap">
+        <p class="mono lab reveal">03 — Skills</p>
+        <h2 class="reveal">Inventory.</h2>
+        <dl class="skills reveal">
+          <dt class="mono">LLM</dt>
+          <dd>LLM gateways (OpenAI, Anthropic / Claude, Gemini, local models); function calling and tool use; multi-step workflows; RAG / embeddings / vector search; prompt templates and versioning; prompt caching; context management; structured output; Building with the Claude API.</dd>
+          <dt class="mono">Backend</dt>
+          <dd>Node.js, Laravel / PHP, REST APIs, MCP servers and clients, third-party API integration, webhooks, systems design.</dd>
+          <dt class="mono">Front end</dt>
+          <dd>Prior experience in Vue.js (Vue Router, Vuex), React, React Native, and Microsoft Teams Apps.</dd>
+          <dt class="mono">Platform</dt>
+          <dd>PostgreSQL, MongoDB, MySQL, Microsoft Azure, SSO, Google and Outlook Calendar APIs, Power Apps.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="experience">
+      <div class="wrap">
+        <p class="mono lab reveal">04 — Experience</p>
+        <article class="job reveal">
+          <p class="when mono">July 2019 – July 2026</p>
+          <div>
+            <h3>Senior Software Engineer</h3>
+            <p class="co">Expert Systems IVR (Asia) Co. Ltd.</p>
+            <ul>
+              <li>Designed the multi-model LLM gateway and its tool-use, RAG, and prompt-management layer.</li>
+              <li>Connected models to room booking, calendars, permissions, and MCP servers/clients.</li>
+              <li>Built the booking and smart-office platform and Teams App with SSO for large insurance enterprises.</li>
+              <li>Mentored three junior frontend developers; shipped React / React Native UI; built an in-house CRM in Power Apps.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="job reveal">
+          <p class="when mono">September 2018 – June 2019</p>
+          <div>
+            <h3>Technician</h3>
+            <p class="co">Speedy Group Corporation Ltd.</p>
+            <ul>
+              <li>Handled server, hardware, and software issues.</li>
+              <li>Built and updated ten websites for schools; managed a school database system.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="job reveal">
+          <p class="when mono">January 2016 – December 2018</p>
+          <div>
+            <h3>Staff of BT&amp;IT</h3>
+            <p class="co">Bupa Insurance Services Ltd.</p>
+            <ul>
+              <li>Installed and updated software; managed assets with ServiceNow.</li>
+              <li>Implemented a Spider Phone communication system and supported a call-in service for 500+ users.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="education">
+      <div class="wrap">
+        <p class="mono lab reveal">05 — Education</p>
+        <div class="edu">
+          <article class="reveal">
+            <h3>Bachelor’s Degree of Computing</h3>
+            <p>Teesside University (HKIT) · 2019</p>
+          </article>
+          <article class="reveal">
+            <h3>Software Engineering Immersive</h3>
+            <p>General Assembly · 2019</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" style="border-bottom:0;">
+      <div class="wrap contact">
+        <p class="mono lab reveal">06 — Contact</p>
+        <h2 class="reveal">Start a conversation.</h2>
+        <p class="reveal">Freelance backend, LLM API, prompt engineering, and MCP work.</p>
+        <a class="mail reveal" href="mailto:keenewongwk@gmail.com">keenewongwk@gmail.com</a>
+        <div class="row-links mono reveal">
+          <a href="https://github.com/keenewong-ai" target="_blank" rel="noopener noreferrer">GitHub / keenewong-ai</a>
+          <a href="https://www.linkedin.com/in/keene-wong-505256187" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://www.upwork.com/freelancers/~01d2a560671d351b15" target="_blank" rel="noopener noreferrer">Upwork</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap mono">
+    <span>© 2026 Keene Wong</span>
+    <span>Hong Kong</span>
+  </footer>
+  <script>
+    const btn = document.getElementById('menuBtn');
+    const mobile = document.getElementById('mobile-nav');
+    btn.addEventListener('click', () => {
+      const open = mobile.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Close' : 'Menu';
+    });
+    mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      mobile.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.textContent = 'Menu';
+    }));
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in'); });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    } else document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+    const sections = [...document.querySelectorAll('main section[id]')];
+    const links = [...document.querySelectorAll('nav a[href^="#"]')];
+    const so = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    sections.forEach((s) => so.observe(s));
+  </script>
+  <script>
+
+    (function () {
+      const h1 = document.querySelector(".slogan");
+      if (!h1) return;
+      const text = (h1.querySelector(".sizer") && h1.querySelector(".sizer").textContent) || "";
+      const typed = h1.querySelector(".typed");
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const params = new URLSearchParams(location.search);
+      function show(n) {
+        if (n >= text.length) typed.textContent = text;
+        else typed.textContent = text.slice(0, Math.max(0, n));
+      }
+      if (params.has("typed")) {
+        const v = params.get("typed");
+        show(v === "done" ? text.length : Number(v));
+        if (params.get("caret") === "off") h1.querySelector(".caret").style.opacity = "0";
+        if (params.get("caret") === "on") {
+          h1.querySelector(".caret").style.animation = "none";
+          h1.querySelector(".caret").style.opacity = "1";
+        }
+        return;
+      }
+      if (params.get("still") === "1" || reduce) { show(text.length); return; }
+      show(0);
+      let i = 0;
+      setTimeout(function tick() {
+        i += 1;
+        show(i);
+        if (i < text.length) setTimeout(tick, 30);
+      }, 1400);
+    })();
+
+  </script>
+
+  <script>
+    (function () {
+      const el = document.querySelector(".keene");
+      if (!el) return;
+      const params = new URLSearchParams(location.search);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const text = el.getAttribute("data-text") || "Keene";
+      el.textContent = "";
+      [...text].forEach((ch, i) => {
+        const s = document.createElement("span");
+        s.textContent = ch;
+        s.style.setProperty("--i", String(i));
+        el.appendChild(s);
+      });
+      if (params.get("still") === "1" || reduce) document.documentElement.classList.add("still");
+    })();
+  </script>
+
+</body>
+</html>
