@@ -98,6 +98,39 @@
     details.fig { margin-top: 0.9rem; }
     details.fig summary { cursor: pointer; color: var(--accent); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; font-family: "IBM Plex Mono", monospace; }
     details.fig img { margin-top: 0.75rem; border: 1px solid var(--line); background: #f4f1ea; }
+    details.fig .fig-note { margin-top: 0.7rem; color: var(--muted); font-size: 0.82rem; line-height: 1.5; max-width: 68ch; }
+
+    .spec-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(16rem, 0.92fr);
+      gap: 1.15rem 1.25rem;
+      align-items: start;
+    }
+    .ui-shots {
+      display: grid;
+      gap: 0.8rem;
+    }
+    .ui-shots figure { margin: 0; }
+    .ui-shots img {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #f4f1ea;
+      display: block;
+    }
+    .ui-shots figcaption {
+      margin-top: 0.4rem;
+      color: var(--muted);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .ui-credit {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      margin: 0;
+    }
 
     .skills { display: grid; grid-template-columns: 11rem 1fr; gap: 0; border-top: 1px solid var(--line); }
     .skills dt, .skills dd { padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
@@ -203,7 +236,7 @@
 
 
     @media (max-width: 800px) {
-      .hero-foot, .skills, .job, .edu { grid-template-columns: 1fr; }
+      .hero-foot, .skills, .job, .edu, .spec-split { grid-template-columns: 1fr; }
       .skills dt { padding-bottom: 0.15rem; border-bottom: 0; }
       nav.desk { display: none; }
       .menu-btn { display: block; }
@@ -390,11 +423,45 @@
             <span class="mono">SYS / 04</span>
           </header>
           <div class="body">
-            <p>Full-stack platform in Vue.js, Node.js, and Laravel, used by 1,000+ monthly users, with admin/guest booking and pre check-in presets for curtains and lighting. Shipped as a Microsoft Teams App for large insurance enterprises (~800–1,000+ employees) with SSO.</p>
-            <p>Also shipped multi-device UI in React and React Native, mentored three junior Vue developers, and built an in-house CRM with Power Apps.</p>
-            <div class="keys mono"><span class="key">Vue</span><span class="key">Node</span><span class="key">Laravel</span><span class="key">Teams</span><span class="key">React Native</span></div>
+            <div class="spec-split">
+              <div class="spec-copy">
+                <p>Full-stack platform in Vue.js, Node.js, and Laravel, used by 1,000+ monthly users, with admin/guest booking and pre check-in presets for curtains and lighting. Shipped as a Microsoft Teams App for large insurance enterprises (~800–1,000+ employees) with SSO.</p>
+                <p>Also shipped multi-device UI in React and React Native, and mentored three junior Vue developers.</p>
+                <div class="keys mono"><span class="key">Vue</span><span class="key">Node</span><span class="key">Laravel</span><span class="key">Teams</span><span class="key">React Native</span></div>
+              </div>
+              <div class="ui-shots">
+                <figure>
+                  <img src="assets/room-booking/room-booking-dashboard.jpg" alt="Unbranded recreation of the web room-booking interface, including a floor map, schedule, and booking details" width="1280" height="720" />
+                  <figcaption>Web booking interface</figcaption>
+                </figure>
+                <figure>
+                  <img src="assets/room-booking/room-booking-wall-panel.jpg" alt="Unbranded recreation of a wall-mounted room-booking panel outside a meeting room" width="1280" height="720" />
+                  <figcaption>Wall-mounted booking panel</figcaption>
+                </figure>
+                <figure>
+                  <img src="assets/room-booking/room-booking-journey.jpg" alt="Unbranded recreation of the room-booking journey, from request and search to confirmation" width="1280" height="720" />
+                  <figcaption>Booking journey</figcaption>
+                </figure>
+                <p class="ui-credit">Unbranded recreations of the system UI, prepared for this portfolio — not official product or marketing screenshots.</p>
+              </div>
+            </div>
             <details class="fig"><summary>View architecture</summary>
               <img src="assets/diagrams/01-room-booking-smart-office.png" alt="Enterprise room booking and smart office architecture" width="1600" height="900" />
+            </details>
+          </div>
+        </article>
+        <article class="spec reveal">
+          <header>
+            <h3>In-house CRM for Sales and Product Information</h3>
+            <span class="mono">SYS / 05</span>
+          </header>
+          <div class="body">
+            <p>In-house CRM and sales-management system, built in Microsoft Power Apps, to track company sales, product information, and related operational data.</p>
+            <p>At Expert Systems (Senior Software Engineer, July 2019–July 2026) I built an internal CRM in Microsoft Power Apps so sales, product information, and similar operational data could be tracked in one place. I gathered client requirements for the system and handled debugging through delivery and ongoing use.</p>
+            <div class="keys mono"><span class="key">Power Apps</span></div>
+            <details class="fig"><summary>View architecture</summary>
+              <img src="assets/diagrams/05-api-integration-crm.png" alt="Landscape diagram placing the Power Apps CRM among internal platforms and a wider integration layer" width="1600" height="900" />
+              <p class="fig-note">Shown as landscape context only. The diagram’s Node.js / Laravel integration path into the CRM is not confirmed architecture for this system; the CRM itself was built in Microsoft Power Apps.</p>
             </details>
           </div>
         </article>
