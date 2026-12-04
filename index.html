@@ -104,25 +104,38 @@
     details.fig img { margin-top: 0.75rem; border: 1px solid var(--line); background: #f4f1ea; }
     details.fig .fig-note { margin-top: 0.7rem; color: var(--muted); font-size: 0.82rem; line-height: 1.5; max-width: 68ch; }
 
-    .spec-split {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(16rem, 0.92fr);
-      gap: 1.15rem 1.25rem;
-      align-items: start;
+    /* Demo B — full-width 3-up grid + shared frosted frame */
+    .media-frame {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(231,228,220,0.12);
+      background: rgba(21,26,34,0.42);
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.07);
     }
-    .ui-shots {
-      display: grid;
-      gap: 0.8rem;
-    }
-    .ui-shots figure { margin: 0; }
-    .ui-shots img {
-      width: 100%;
-      border: 1px solid var(--line);
-      background: #f4f1ea;
+    .media-frame-photo { aspect-ratio: 16 / 9; }
+    .media-frame img {
       display: block;
+      width: 100%;
+      background: #f4f1ea;
     }
-    .ui-shots figcaption {
-      margin-top: 0.4rem;
+    .media-frame-photo img {
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+    }
+    .media-frame-diagram { margin-top: 0.75rem; }
+    .media-frame-diagram img {
+      aspect-ratio: 16 / 9;
+      height: auto;
+      object-fit: contain;
+      border: 0;
+      margin: 0;
+      background: #f4f1ea;
+    }
+    .media-cap {
+      margin-top: 0.45rem;
       color: var(--muted);
       font-family: "IBM Plex Mono", ui-monospace, monospace;
       font-size: 0.68rem;
@@ -133,7 +146,25 @@
       color: var(--muted);
       font-size: 0.78rem;
       line-height: 1.45;
-      margin: 0;
+      margin: 0.75rem 0 0;
+    }
+    details.fig.fig-framed img {
+      border: 0;
+      margin-top: 0;
+    }
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 1.15rem;
+    }
+    .media-grid figure { margin: 0; min-width: 0; }
+    @media (max-width: 800px) {
+      .media-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+      }
+      .media-grid figure:first-child { grid-column: 1 / -1; }
     }
 
     .skills { display: grid; grid-template-columns: 11rem 1fr; gap: 0; border-top: 1px solid var(--line); }
@@ -240,7 +271,7 @@
 
 
     @media (max-width: 800px) {
-      .hero-foot, .skills, .job, .edu, .spec-split { grid-template-columns: 1fr; }
+      .hero-foot, .skills, .job, .edu { grid-template-columns: 1fr; }
       .skills dt { padding-bottom: 0.15rem; border-bottom: 0; }
       nav.desk { display: none; }
       .menu-btn { display: block; }
@@ -427,30 +458,36 @@
             <span class="mono">SYS / 04</span>
           </header>
           <div class="body">
-            <div class="spec-split">
-              <div class="spec-copy">
-                <p>Full-stack platform in Vue.js, Node.js, and Laravel, used by 1,000+ monthly users, with admin/guest booking and pre check-in presets for curtains and lighting. Shipped as a Microsoft Teams App for large insurance enterprises (~800–1,000+ employees) with SSO.</p>
-                <p>Also shipped multi-device UI in React and React Native, and mentored three junior Vue developers.</p>
-                <div class="keys mono"><span class="key">Vue</span><span class="key">Node</span><span class="key">Laravel</span><span class="key">Teams</span><span class="key">React Native</span></div>
-              </div>
-              <div class="ui-shots">
-                <figure>
-                  <img src="assets/room-booking/room-booking-dashboard.jpg" alt="Unbranded recreation of the web room-booking interface, including a floor map, schedule, and booking details" width="1280" height="720" />
-                  <figcaption>Web booking interface</figcaption>
-                </figure>
-                <figure>
-                  <img src="assets/room-booking/room-booking-wall-panel.jpg" alt="Unbranded recreation of a wall-mounted room-booking panel outside a meeting room" width="1280" height="720" />
-                  <figcaption>Wall-mounted booking panel</figcaption>
-                </figure>
-                <figure>
-                  <img src="assets/room-booking/room-booking-journey.jpg" alt="Unbranded recreation of the room-booking journey, from request and search to confirmation" width="1280" height="720" />
-                  <figcaption>Booking journey</figcaption>
-                </figure>
-                <p class="ui-credit">Unbranded recreations of the system UI, prepared for this portfolio — not official product or marketing screenshots.</p>
-              </div>
+            <div class="spec-copy">
+              <p>Full-stack platform in Vue.js, Node.js, and Laravel, used by 1,000+ monthly users, with admin/guest booking and pre check-in presets for curtains and lighting. Shipped as a Microsoft Teams App for large insurance enterprises (~800–1,000+ employees) with SSO.</p>
+              <p>Also shipped multi-device UI in React and React Native, and mentored three junior Vue developers.</p>
+              <div class="keys mono"><span class="key">Vue</span><span class="key">Node</span><span class="key">Laravel</span><span class="key">Teams</span><span class="key">React Native</span></div>
             </div>
-            <details class="fig"><summary>View architecture</summary>
-              <img src="assets/diagrams/01-room-booking-smart-office.png" alt="Enterprise room booking and smart office architecture" width="1600" height="900" />
+            <div class="media-grid">
+              <figure>
+                <div class="media-frame media-frame-photo">
+                  <img src="assets/room-booking/room-booking-dashboard.jpg" alt="Unbranded recreation of the web room-booking interface, including a floor map, schedule, and booking details" width="1280" height="720" />
+                </div>
+                <figcaption class="media-cap">Web booking interface</figcaption>
+              </figure>
+              <figure>
+                <div class="media-frame media-frame-photo">
+                  <img src="assets/room-booking/room-booking-wall-panel.jpg" alt="Unbranded recreation of a wall-mounted room-booking panel outside a meeting room" width="1280" height="720" />
+                </div>
+                <figcaption class="media-cap">Wall-mounted booking panel</figcaption>
+              </figure>
+              <figure>
+                <div class="media-frame media-frame-photo">
+                  <img src="assets/room-booking/room-booking-journey.jpg" alt="Unbranded recreation of the room-booking journey, from request and search to confirmation" width="1280" height="720" />
+                </div>
+                <figcaption class="media-cap">Booking journey</figcaption>
+              </figure>
+            </div>
+            <p class="ui-credit">Unbranded recreations of the system UI, prepared for this portfolio — not official product or marketing screenshots.</p>
+            <details class="fig fig-framed"><summary>View architecture</summary>
+              <div class="media-frame media-frame-diagram">
+                <img src="assets/diagrams/01-room-booking-smart-office.png" alt="Enterprise room booking and smart office architecture" width="1600" height="900" />
+              </div>
             </details>
           </div>
         </article>
@@ -463,8 +500,10 @@
             <p>In-house CRM and sales-management system, built in Microsoft Power Apps, to track company sales, product information, and related operational data.</p>
             <p>At Expert Systems (Senior Software Engineer, July 2019–July 2026) I built an internal CRM in Microsoft Power Apps so sales, product information, and similar operational data could be tracked in one place. I gathered client requirements for the system and handled debugging through delivery and ongoing use.</p>
             <div class="keys mono"><span class="key">Power Apps</span></div>
-            <details class="fig"><summary>View architecture</summary>
-              <img src="assets/diagrams/05-api-integration-crm.png" alt="Landscape diagram placing the Power Apps CRM among internal platforms and a wider integration layer" width="1600" height="900" />
+            <details class="fig fig-framed"><summary>View architecture</summary>
+              <div class="media-frame media-frame-diagram">
+                <img src="assets/diagrams/05-api-integration-crm.png" alt="Landscape diagram placing the Power Apps CRM among internal platforms and a wider integration layer" width="1600" height="900" />
+              </div>
               <p class="fig-note">Shown as landscape context only. The diagram’s Node.js / Laravel integration path into the CRM is not confirmed architecture for this system; the CRM itself was built in Microsoft Power Apps.</p>
             </details>
           </div>
