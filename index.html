@@ -125,6 +125,11 @@
       object-fit: cover;
       object-position: center center;
     }
+    .media-frame-photo-32 { aspect-ratio: 3 / 2; }
+    .media-frame-photo-32 img {
+      height: auto;
+      object-fit: contain;
+    }
     .media-frame-diagram { margin-top: 0.75rem; }
     .media-frame-diagram img {
       aspect-ratio: 16 / 9;
@@ -497,9 +502,32 @@
             <span class="mono">SYS / 05</span>
           </header>
           <div class="body">
-            <p>In-house CRM and sales-management system, built in Microsoft Power Apps, to track company sales, product information, and related operational data.</p>
-            <p>At Expert Systems (Senior Software Engineer, July 2019–July 2026) I built an internal CRM in Microsoft Power Apps so sales, product information, and similar operational data could be tracked in one place. I gathered client requirements for the system and handled debugging through delivery and ongoing use.</p>
-            <div class="keys mono"><span class="key">Power Apps</span></div>
+            <div class="spec-copy">
+              <p>In-house CRM and sales-management system, built in Microsoft Power Apps, to track company sales, product information, and related operational data.</p>
+              <p>At Expert Systems (Senior Software Engineer, July 2019–July 2026) I built an internal CRM in Microsoft Power Apps so sales, product information, and similar operational data could be tracked in one place. I gathered client requirements for the system and handled debugging through delivery and ongoing use.</p>
+              <div class="keys mono"><span class="key">Power Apps</span></div>
+            </div>
+            <div class="media-grid">
+              <figure>
+                <div class="media-frame media-frame-photo media-frame-photo-32">
+                  <img src="assets/crm/01-sales-dashboard.png" alt="Sales dashboard screenshot with user data hidden, including average opportunity value and forecast charts" width="1920" height="1280" />
+                </div>
+                <figcaption class="media-cap">Sales dashboard</figcaption>
+              </figure>
+              <figure>
+                <div class="media-frame media-frame-photo media-frame-photo-32">
+                  <img src="assets/crm/02-sales-performance.png" alt="Sales Performance dashboard screenshot with user data hidden" width="1920" height="1280" />
+                </div>
+                <figcaption class="media-cap">Sales Performance</figcaption>
+              </figure>
+              <figure>
+                <div class="media-frame media-frame-photo media-frame-photo-32">
+                  <img src="assets/crm/03-accounts.png" alt="Accounts list screenshot with user data hidden, retaining industry and size tags and table structure" width="1920" height="1280" />
+                </div>
+                <figcaption class="media-cap">Accounts</figcaption>
+              </figure>
+            </div>
+            <p class="ui-credit">System screenshots with user data hidden — not official product or marketing images.</p>
             <details class="fig fig-framed"><summary>View architecture</summary>
               <div class="media-frame media-frame-diagram">
                 <img src="assets/diagrams/05-api-integration-crm.png" alt="Landscape diagram placing the Power Apps CRM among internal platforms and a wider integration layer" width="1600" height="900" />
